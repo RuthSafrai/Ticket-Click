@@ -5,8 +5,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
-//builder.Services.AddScoped<IBll.IJewelry, Bll.jewelry>();
-//builder.Services.AddScoped<Dal.IDal.IJewerly, Dal.Jewerly>();
+builder.Services.AddScoped<IBLL.IEvent, BLL.Event>();
+builder.Services.AddScoped<DAL.IDAL.IEvent, DAL.Event>();
 builder.Services.AddDbContext<DAL.models.KartisBeClickContext>(options =>
 options.UseSqlServer(builder.Configuration.GetConnectionString("HomeConnection")).LogTo(Console.WriteLine));
 
