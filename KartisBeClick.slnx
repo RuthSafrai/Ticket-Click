@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="BLL/BLL.csproj" />
+  <Project Path="DAL/DAL.csproj" />
+  <Project Path="DTO/DTO.csproj" />
+  <Project Path="IBLL/IBLL.csproj" />
+  <Project Path="KartisBeClick/KartisBeClick.csproj" />
+</Solution>
