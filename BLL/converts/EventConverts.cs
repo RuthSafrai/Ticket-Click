@@ -6,8 +6,10 @@ using System.Threading.Tasks;
 
 namespace BLL.converts
 {
+    // המרת ישויות הצגה מהמסד (DAL) ל-DTO שמוחזר ללקוח
     public class EventConverts
     {
+        // המרת הצגה אחת ל-DTO
         public static DTO.Event convertToDto(DAL.models.Event e)
         {
             DTO.Event dtoEvent = new DTO.Event();
@@ -23,6 +25,7 @@ namespace BLL.converts
             return dtoEvent;
         }
 
+        // המרת רשימת הצגות לרשימת DTO
         public static List<DTO.Event> convertToDtoList(List<DAL.models.Event> events)
         {
             List<DTO.Event> dtoEvents = new List<DTO.Event>();
@@ -32,6 +35,5 @@ namespace BLL.converts
             }
             return dtoEvents;
         }
-
     }
 }

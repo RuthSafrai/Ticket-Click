@@ -1,5 +1,6 @@
 ﻿namespace DTO
 {
+    // הצגה כפי שהיא מוחזרת ללקוח
     public class Event
     {
         public int Id { get; set; }
@@ -10,11 +11,12 @@
 
         public DateTime StartDateTime { get; set; }
 
+        // מחיר בסיס לכרטיס. מחיר המושב הסופי = BasePrice × מכפיל האזור
         public decimal BasePrice { get; set; }
 
         public string? ImageUrl { get; set; }
 
+        // אפשר להזמין רק להצגות פעילות
         public bool IsActive { get; set; }
-
     }
 }

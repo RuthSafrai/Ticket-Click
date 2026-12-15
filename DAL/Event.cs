@@ -8,27 +8,32 @@ using System.Threading.Tasks;
 
 namespace DAL
 {
+    // גישה למסד הנתונים עבור הצגות
     public class Event : IDAL.IEvent
     {
-        //private readonly KartisBeClickContext _context;
         KartisBeClickContext db;
+
         public Event(KartisBeClickContext db)
         {
             this.db = db;
         }
 
-        //function to get all events from the database
+        // מחזירה את כל ההצגות מהמסד
         public async Task<List<models.Event>> selectAllEventsAsync()
         {
             return await db.Events.ToListAsync();
-
         }
 
+        // מחזירה את 10 ההצגות הפעילות הקרובות מהתאריך, ממוינות לפי שעת התחלה
         public async Task<List<models.Event>> selectTop10EventsAsync(DateTime date)
         {
             return await db.Events.OrderBy(e => e.StartDateTime).Where(o=>o.IsActive==true && o.StartDateTime >= date).Take(10).ToListAsync();
         }
 
-        
+        // מחזירה את ההצגה לפי מזהה, או null אם היא לא קיימת
+        public async Task<models.Event?> selectEventByIdAsync(int id)
+        {
+            return await db.Events.FirstOrDefaultAsync(e => e.Id == id);
+        }
     }
 }

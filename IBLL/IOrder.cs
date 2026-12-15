@@ -1,0 +1,18 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IBLL
+{
+    // לוגיקה עסקית להזמנות, בשימוש הקונטרולר
+    public interface IOrder
+    {
+        // חיפוש הזמנה לפי מספר הזמנה ומייל הלקוח
+        public Task<DTO.Order> GetOrderByOrderNumberAndEmailAsync(string orderNumber, string email);
+
+        // יצירת הזמנה חדשה להצגה, אחרי בדיקת כל החוקים העסקיים
+        public Task<DTO.Order> CreateOrderAsync(DTO.CreateOrder dto);
+    }
+}
