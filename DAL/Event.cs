@@ -24,5 +24,11 @@ namespace DAL
 
         }
 
+        public async Task<List<models.Event>> selectTop10EventsAsync(DateTime date)
+        {
+            return await db.Events.OrderBy(e => e.StartDateTime).Where(o=>o.IsActive==true && o.StartDateTime >= date).Take(10).ToListAsync();
+        }
+
+        
     }
 }

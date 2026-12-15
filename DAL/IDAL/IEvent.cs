@@ -9,5 +9,6 @@ namespace DAL.IDAL
     public interface IEvent
     {
        public Task<List<models.Event>> selectAllEventsAsync();
+       public Task<List<models.Event>> selectTop10EventsAsync(DateTime date);
     }
 }

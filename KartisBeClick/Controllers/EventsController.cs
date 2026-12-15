@@ -18,7 +18,11 @@ namespace KartisBeClick.Controllers
             return await EventBLL.SelectAllEventsAsync();
         }
 
-
+        [HttpGet("top10")]
+        public async Task<List<DTO.Event>> GetTop10Events([FromQuery] DateTime date)
+        {
+            return await EventBLL.SelectTop10EventsAsync(date);
+        }
 
 
 

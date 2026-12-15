@@ -14,5 +14,11 @@ namespace BLL
             var events = await eventDAL.selectAllEventsAsync();
             return converts.EventConverts.convertToDtoList(events);
         }
+        
+        public async Task<List<DTO.Event>> SelectTop10EventsAsync(DateTime date)
+        {
+            var events = await eventDAL.selectTop10EventsAsync(date);
+            return converts.EventConverts.convertToDtoList(events);
+        }
     }
 }
