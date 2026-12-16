@@ -114,5 +114,87 @@ namespace BLL
             } while (await i.isOrderNumberExistsAsync(number)); // try again if it's already used
             return number;
         }
+        // עריכת הזמנה קיימת: פרטי לקוח ומושבים
+        // זורקת NotFoundException: ההזמנה או ההצגה לא נמצאו (404)
+        // זורקת BusinessException: הופר חוק עסקי (400)
+        // זורקת ConflictException: חלק מהמושבים החדשים כבר תפוסים (409)
+        public async Task<DTO.Order> UpdateOrderAsync(string orderNumber, DTO.UpdateOrder dto)
+        {
+            // 1. בדיקת הבקשה עצמה (בלי גישה למסד)
+            if (dto.SeatIds == null || dto.SeatIds.Count == 0)
+                throw new BusinessException("יש לבחור לפחות מושב אחד");
+            if (dto.SeatIds.Distinct().Count() != dto.SeatIds.Count)
+                throw new BusinessException("נבחר אותו מושב פעמיים");
+
+            // 2. ההזמנה קיימת ושייכת למייל הזה
+            // (ביצירה המייל נשמר באותיות קטנות, לכן מנרמלים גם כאן)
+            var email = dto.Email.Trim().ToLower();
+            var order = await i.selectOrderByOrderNumberAndEmailAsync(orderNumber, email);
+            if (order == null)
+                throw new NotFoundException("ההזמנה לא נמצאה");
+
+            // 3. אפשר לערוך רק לפני שההצגה מתחילה
+            var ev = await eventDal.selectEventByIdAsync(order.EventId);
+            if (ev == null)
+                throw new NotFoundException("ההצגה לא נמצאה");
+            if (!ev.IsActive)
+                throw new BusinessException("ההצגה אינה פעילה");
+            if (ev.StartDateTime <= DateTime.Now)
+                throw new BusinessException("לא ניתן לערוך הזמנה אחרי שההצגה התחילה");
+
+            // 4. כל המושבים קיימים, ומושבי נגישות רק עם בקשת נגישות
+            var seats = await i.selectSeatsByIdsAsync(dto.SeatIds);
+            if (seats.Count != dto.SeatIds.Count)
+                throw new BusinessException("חלק מהמושבים לא קיימים");
+            if (!dto.NeedsAccessibility && seats.Any(s => s.IsAccessible))
+                throw new BusinessException("מושבי נגישות שמורים להזמנות עם בקשת נגישות");
+
+            // 5. אף מושב לא תפוס על ידי הזמנה אחרת (המושבים של ההזמנה הזו מותרים)
+            var taken = await i.selectSeatIdsTakenByOtherOrdersAsync(ev.Id, dto.SeatIds, order.Id);
+            if (taken.Count > 0)
+                throw new ConflictException("חלק מהמושבים כבר תפוסים", taken);
+
+            // 6. עדכון פרטי הלקוח
+            order.FullName = dto.FullName.Trim();
+            order.Phone = dto.Phone.Trim();
+            order.NeedsAccessibility = dto.NeedsAccessibility;
+
+            // 7. השוואה בין המושבים הקיימים לחדשים
+            var currentSeatIds = order.OrderSeats.Select(os => os.SeatId).ToList();
+
+            // מושבים שהיו בהזמנה ולא מופיעים ברשימה החדשה: למחיקה
+            var seatsToRemove = order.OrderSeats
+                .Where(os => !dto.SeatIds.Contains(os.SeatId))
+                .ToList();
+
+            // מושבים חדשים שלא היו בהזמנה: להוספה, עם מחיר שמחושב בשרת
+            foreach (var seat in seats.Where(s => !currentSeatIds.Contains(s.Id)))
+            {
+                order.OrderSeats.Add(new DAL.models.OrderSeat
+                {
+                    EventId = ev.Id,
+                    SeatId = seat.Id,
+                    Price = Math.Round(ev.BasePrice * seat.Zone.PriceMultiplier, 2)
+                });
+            }
+
+            // 8. חישוב מחדש של המחיר הכולל, רק לפי המושבים שנשארים
+            order.TotalPrice = order.OrderSeats
+                .Where(os => !seatsToRemove.Contains(os))
+                .Sum(os => os.Price);
+
+            // 9. שמירה (הכול או כלום)
+            try
+            {
+                await i.updateOrderAsync(order, seatsToRemove);
+            }
+            catch (DbUpdateException)
+            {
+                // האינדקס UQ_OrderSeats_EventSeat חסם מושב שנקנה באותו רגע על ידי מישהו אחר
+                throw new ConflictException("אחד המושבים נתפס הרגע על ידי קונה אחר");
+            }
+
+            return converts.OrderConverts.ConvertToDTO(order);
+        }
     }
 }

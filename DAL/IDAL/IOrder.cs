@@ -23,5 +23,11 @@ namespace DAL.IDAL
 
         // שומרת הזמנה חדשה יחד עם המושבים שלה
         public Task<models.Order> addOrderAsync(models.Order order);
+
+        // מחזירה אילו מהמושבים כבר נמכרו להצגה בהזמנות אחרות (לא כולל ההזמנה הנתונה)
+        public Task<List<int>> selectSeatIdsTakenByOtherOrdersAsync(int eventId, List<int> seatIds, int orderId);
+
+        // שומרת את השינויים בהזמנה קיימת, ומוחקת את המושבים שהוסרו ממנה
+        public Task updateOrderAsync(models.Order order, List<models.OrderSeat> seatsToRemove);
     }
 }

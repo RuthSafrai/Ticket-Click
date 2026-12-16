@@ -56,5 +56,24 @@ namespace DAL
             await db.SaveChangesAsync();
             return order;
         }
+        // כמו selectTakenSeatIdsAsync, אבל מתעלמת מהמושבים של ההזמנה שעורכים,
+        // כדי שהמושבים שכבר שייכים לה לא ייחשבו "תפוסים"
+        public async Task<List<int>> selectSeatIdsTakenByOtherOrdersAsync(int eventId, List<int> seatIds, int orderId)
+        {
+            return await db.OrderSeats
+                .Where(os => os.EventId == eventId && os.OrderId != orderId && seatIds.Contains(os.SeatId))
+                .Select(os => os.SeatId)
+                .ToListAsync();
+        }
+
+        // ההזמנה נטענה מאותו db (DbContext), ולכן EF כבר עוקב אחריה (tracking).
+        // שינויים בשדות ומושבים חדשים שנוספו ל-OrderSeats מזוהים אוטומטית.
+        // מושבים שהוסרו צריך למחוק במפורש.
+        // הכול נשמר ב-SaveChanges אחד, כלומר בטרנזקציה אחת (הכול או כלום)
+        public async Task updateOrderAsync(models.Order order, List<models.OrderSeat> seatsToRemove)
+        {
+            db.OrderSeats.RemoveRange(seatsToRemove);
+            await db.SaveChangesAsync();
+        }
     }
 }

@@ -45,5 +45,18 @@ namespace KartisBeClick.Controllers
             catch (ConflictException ex) { return Conflict(new { message = ex.Message, seatIds = ex.SeatIds }); }
             catch (BusinessException ex) { return BadRequest(new { message = ex.Message }); }
         }
+        // PUT api/Order/{orderNumber} - עריכת הזמנה קיימת
+        // 200 עודכנה, 400 הופר חוק עסקי, 404 ההזמנה לא נמצאה, 409 מושבים תפוסים
+        [HttpPut("{orderNumber}")]
+        public async Task<IActionResult> UpdateOrder(string orderNumber, [FromBody] DTO.UpdateOrder dto)
+        {
+            try
+            {
+                return Ok(await OrderBLL.UpdateOrderAsync(orderNumber, dto));
+            }
+            catch (NotFoundException ex) { return NotFound(new { message = ex.Message }); }
+            catch (ConflictException ex) { return Conflict(new { message = ex.Message, seatIds = ex.SeatIds }); }
+            catch (BusinessException ex) { return BadRequest(new { message = ex.Message }); }
+        }
     }
 }

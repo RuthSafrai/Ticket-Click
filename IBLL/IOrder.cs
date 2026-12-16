@@ -14,5 +14,8 @@ namespace IBLL
 
         // יצירת הזמנה חדשה להצגה, אחרי בדיקת כל החוקים העסקיים
         public Task<DTO.Order> CreateOrderAsync(DTO.CreateOrder dto);
+
+        // עריכת הזמנה קיימת (פרטי לקוח ומושבים), אחרי בדיקת כל החוקים העסקיים
+        public Task<DTO.Order> UpdateOrderAsync(string orderNumber, DTO.UpdateOrder dto);
     }
 }
