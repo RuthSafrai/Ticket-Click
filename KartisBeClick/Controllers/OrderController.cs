@@ -58,5 +58,18 @@ namespace KartisBeClick.Controllers
             catch (ConflictException ex) { return Conflict(new { message = ex.Message, seatIds = ex.SeatIds }); }
             catch (BusinessException ex) { return BadRequest(new { message = ex.Message }); }
         }
+        // DELETE api/Order/{orderNumber}?email=... - ביטול הזמנה
+        // 204 נמחקה, 400 ההצגה כבר התחילה, 404 ההזמנה לא נמצאה
+        [HttpDelete("{orderNumber}")]
+        public async Task<IActionResult> DeleteOrder(string orderNumber, [FromQuery] string email)
+        {
+            try
+            {
+                await OrderBLL.DeleteOrderAsync(orderNumber, email);
+                return NoContent();
+            }
+            catch (NotFoundException ex) { return NotFound(new { message = ex.Message }); }
+            catch (BusinessException ex) { return BadRequest(new { message = ex.Message }); }
+        }
     }
 }

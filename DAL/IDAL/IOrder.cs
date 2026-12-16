@@ -29,5 +29,8 @@ namespace DAL.IDAL
 
         // שומרת את השינויים בהזמנה קיימת, ומוחקת את המושבים שהוסרו ממנה
         public Task updateOrderAsync(models.Order order, List<models.OrderSeat> seatsToRemove);
+
+        // מוחקת הזמנה יחד עם המושבים שלה
+        public Task deleteOrderAsync(models.Order order);
     }
 }

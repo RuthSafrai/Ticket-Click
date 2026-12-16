@@ -17,5 +17,7 @@ namespace IBLL
 
         // עריכת הזמנה קיימת (פרטי לקוח ומושבים), אחרי בדיקת כל החוקים העסקיים
         public Task<DTO.Order> UpdateOrderAsync(string orderNumber, DTO.UpdateOrder dto);
+        // מחיקת הזמנה קיימת לפי מספר הזמנה ומייל, רק לפני תחילת ההצגה
+        public Task DeleteOrderAsync(string orderNumber, string email);
     }
 }

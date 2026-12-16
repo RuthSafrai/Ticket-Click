@@ -75,5 +75,14 @@ namespace DAL
             db.OrderSeats.RemoveRange(seatsToRemove);
             await db.SaveChangesAsync();
         }
+        // מוחקת את ההזמנה. בקשר Order -> OrderSeats מוגדר Cascade
+        // (אין OnDelete ב-KartisBeClickContext, ולכן ברירת המחדל היא Cascade),
+        // כך שגם המושבים של ההזמנה נמחקים יחד איתה, ב-SaveChanges אחד (הכול או כלום)
+        public async Task deleteOrderAsync(models.Order order)
+        {
+            db.Orders.Remove(order);
+            await db.SaveChangesAsync();
+        }
+
     }
 }

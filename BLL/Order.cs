@@ -196,5 +196,23 @@ namespace BLL
 
             return converts.OrderConverts.ConvertToDTO(order);
         }
+        // מחיקת הזמנה (ביטול)
+        // זורקת NotFoundException: ההזמנה לא נמצאה (404)
+        // זורקת BusinessException: ההצגה כבר התחילה (400)
+        public async Task DeleteOrderAsync(string orderNumber, string email)
+        {
+            // 1. ההזמנה קיימת ושייכת למייל הזה (ביצירה המייל נשמר באותיות קטנות)
+            var order = await i.selectOrderByOrderNumberAndEmailAsync(orderNumber, email.Trim().ToLower());
+            if (order == null)
+                throw new NotFoundException("ההזמנה לא נמצאה");
+
+            // 2. אפשר לבטל רק לפני שההצגה מתחילה
+            var ev = await eventDal.selectEventByIdAsync(order.EventId);
+            if (ev != null && ev.StartDateTime <= DateTime.Now)
+                throw new BusinessException("לא ניתן לבטל הזמנה אחרי שההצגה התחילה");
+
+            // 3. מחיקה (ההזמנה והמושבים שלה)
+            await i.deleteOrderAsync(order);
+        }
     }
 }
