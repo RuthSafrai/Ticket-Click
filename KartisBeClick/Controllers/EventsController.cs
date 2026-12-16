@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using BLL.Exceptions;
+using Microsoft.AspNetCore.Mvc;
 
 namespace KartisBeClick.Controllers
 {
@@ -26,6 +27,20 @@ namespace KartisBeClick.Controllers
         public async Task<List<DTO.Event>> GetTop10Events([FromQuery] DateTime date)
         {
             return await EventBLL.SelectTop10EventsAsync(date);
+        }
+        // GET api/Events/{eventId}/seats - מושבי האולם להצגה, עם מחיר וסטטוס תפוס/פנוי
+        // 200 עם רשימת המושבים, 404 אם ההצגה לא קיימת
+        [HttpGet("{eventId}/seats")]
+        public async Task<IActionResult> GetSeatsForEvent(int eventId)
+        {
+            try
+            {
+                return Ok(await EventBLL.SelectSeatsForEventAsync(eventId));
+            }
+            catch (NotFoundException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
         }
     }
 }

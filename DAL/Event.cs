@@ -35,5 +35,24 @@ namespace DAL
         {
             return await db.Events.FirstOrDefaultAsync(e => e.Id == id);
         }
+        // מחזירה את כל מושבי האולם כולל האזור (נדרש למחיר ולצבע),
+        // ממוינים לפי שורה ומספר מושב
+        public async Task<List<models.Seat>> selectAllSeatsAsync()
+        {
+            return await db.Seats
+                .Include(s => s.Zone)
+                .OrderBy(s => s.RowNumber)
+                .ThenBy(s => s.SeatNumber)
+                .ToListAsync();
+        }
+
+        // מחזירה את מזהי המושבים שכבר נמכרו להצגה הזו
+        public async Task<List<int>> selectTakenSeatIdsByEventAsync(int eventId)
+        {
+            return await db.OrderSeats
+                .Where(os => os.EventId == eventId)
+                .Select(os => os.SeatId)
+                .ToListAsync();
+        }
     }
 }

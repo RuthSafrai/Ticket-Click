@@ -17,5 +17,10 @@ namespace DAL.IDAL
 
         // מחזירה את ההצגה לפי מזהה, או null אם היא לא קיימת
         public Task<models.Event?> selectEventByIdAsync(int id);
+        // מחזירה את כל מושבי האולם, כולל האזור שלהם
+        public Task<List<models.Seat>> selectAllSeatsAsync();
+
+        // מחזירה את מזהי המושבים שכבר נמכרו להצגה
+        public Task<List<int>> selectTakenSeatIdsByEventAsync(int eventId);
     }
 }
