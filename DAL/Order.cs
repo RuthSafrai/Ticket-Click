@@ -20,7 +20,7 @@ namespace DAL
 
         // מחזירה הזמנה לפי מספר הזמנה ומייל, כולל המושבים שלה,
         // או null אם היא לא קיימת
-        public async Task<models.Order> selectOrderByOrderNumberAndEmailAsync(string orderNumber, string email)
+        public async Task<models.Order?> selectOrderByOrderNumberAndEmailAsync(string orderNumber, string email)
         {
             return await db.Orders
                 .Include(o => o.OrderSeats)

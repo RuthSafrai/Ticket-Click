@@ -36,20 +36,10 @@ namespace BLL
             // 2. כל מושבי האולם + המושבים שנמכרו להצגה הזו
             var seats = await eventDAL.selectAllSeatsAsync();
             var takenSeatIds = (await eventDAL.selectTakenSeatIdsByEventAsync(eventId)).ToHashSet();
-
-            // 3. בניית DTO לכל מושב
-            return seats.Select(s => new DTO.EventSeat
-            {
-                SeatId = s.Id,
-                RowNumber = s.RowNumber,
-                SeatNumber = s.SeatNumber,
-                IsAccessible = s.IsAccessible,
-                ZoneName = s.Zone.Name,
-                ZoneColor = s.Zone.Color,
-                // אותה נוסחה כמו ב-CreateOrderAsync, כדי שהמחיר המוצג יהיה המחיר שישולם
-                Price = Math.Round(ev.BasePrice * s.Zone.PriceMultiplier, 2),
-                IsTaken = takenSeatIds.Contains(s.Id)
-            }).ToList();
+            // 3. המרה ל-DTO לכל מושב
+            return seats
+                .Select(s => converts.SeatConverts.ConvertToEventSeatDTO(s, ev, takenSeatIds.Contains(s.Id)))
+                .ToList();
         }
-    }
+        }
 }
