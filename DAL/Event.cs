@@ -35,8 +35,9 @@ namespace DAL
         {
             return await db.Events.FirstOrDefaultAsync(e => e.Id == id);
         }
-        // מחזירה את כל מושבי האולם כולל האזור (נדרש למחיר ולצבע),
-        // ממוינים לפי שורה ומספר מושב
+        // Include ולא Lazy Loading: מחזירים את כל מושבי האולם, ולכל אחד צריך את Zone.
+        // ב-Lazy Loading כל גישה ל-seat.Zone הייתה שולחת שאילתה נפרדת (בעיית N+1).
+        // עם Include הכול מגיע בשאילתה אחת עם JOIN
         public async Task<List<models.Seat>> selectAllSeatsAsync()
         {
             return await db.Seats

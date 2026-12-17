@@ -205,10 +205,13 @@ namespace BLL
             var order = await i.selectOrderByOrderNumberAndEmailAsync(orderNumber, email.Trim().ToLower());
             if (order == null)
                 throw new NotFoundException("ההזמנה לא נמצאה");
-
+       
             // 2. אפשר לבטל רק לפני שההצגה מתחילה
-            var ev = await eventDal.selectEventByIdAsync(order.EventId);
-            if (ev != null && ev.StartDateTime <= DateTime.Now)
+            // Lazy Loading: order.Event לא נטען ב-Include ב-DAL.
+            // ברגע הגישה הראשונה אליו, EF שולח שאילתה נפרדת לטבלת Events.
+            // כאן זה מתאים: הזמנה אחת, ולכן שאילתה נוספת אחת בלבד
+            var ev = order.Event;
+            if (ev.StartDateTime <= DateTime.Now)
                 throw new BusinessException("לא ניתן לבטל הזמנה אחרי שההצגה התחילה");
 
             // 3. מחיקה (ההזמנה והמושבים שלה)
