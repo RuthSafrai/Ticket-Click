@@ -56,5 +56,6 @@ export class EventsList implements OnInit {
     this.fromDate = '';
     this.toDate = '';
     this.onlyAvailable = false;
+    this.minPrice = 0;
   }
 }
