@@ -1,0 +1,14 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+.card {
+  padding: 1.25rem;
+  border: 1px solid #dfe6ef;
+  border-radius: 12px;
+  background: white;
+}
+.card h2 { margin-top: 0; }
+.error { color: #dc2626; }
+.sold-out { color: #dc2626; font-weight: bold; }

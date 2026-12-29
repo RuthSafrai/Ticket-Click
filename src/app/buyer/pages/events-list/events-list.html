@@ -1,0 +1,19 @@
+<h1>הצגות</h1>
+
+<p *ngIf="loading()">טוען הצגות...</p>
+<p *ngIf="error()" class="error">{{ error() }}</p>
+<p *ngIf="!loading() && !error() && events().length === 0">לא נמצאו הצגות.</p>
+
+<div class="grid">
+  <div class="card" *ngFor="let e of events()">
+    <h2>{{ e.title }}</h2>
+    <p>{{ e.startDateTime | date: 'dd/MM/yyyy' }} בשעה {{ e.startDateTime | date: 'HH:mm' }}</p>
+    <p>החל מ-{{ e.minPrice | number: '1.0-2' }} ₪</p>
+
+    <p *ngIf="e.availableSeats > 0">נותרו {{ e.availableSeats }} מקומות</p>
+    <p *ngIf="e.availableSeats === 0" class="sold-out">אזל</p>
+    <p *ngIf="e.availableSeats === 0 && e.availableAccessibleSeats > 0">נותרו מושבי נגישות</p>
+
+    <a [routerLink]="['/events', e.id]">לפרטים ובחירת מושבים</a>
+  </div>
+</div>
