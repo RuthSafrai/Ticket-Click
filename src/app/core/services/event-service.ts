@@ -11,4 +11,7 @@ export class EventService {
   getAll(): Observable<EventDto[]> {
     return this.http.get<EventDto[]>(`${API_URL}/Events`);
   }
+  getTop10(date: string): Observable<EventDto[]> {
+    return this.http.get<EventDto[]>(`${API_URL}/Events/top10`, { params: { date } });
+}
 }

@@ -1,13 +1,13 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { EventCard } from '../../../shared/event-card/event-card';
 import { EventService } from '../../../core/services/event-service';
 import { EventDto } from '../../../core/models/event';
 import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-events-list',
-imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, EventCard, FormsModule],
   templateUrl: './events-list.html',
   styleUrl: './events-list.css',
 })
@@ -28,6 +28,7 @@ export class EventsList implements OnInit {
         this.error.set('לא הצלחנו לטעון את ההצגות. נסי שוב מאוחר יותר.');
         this.loading.set(false);
       },
+      
       
     });
     

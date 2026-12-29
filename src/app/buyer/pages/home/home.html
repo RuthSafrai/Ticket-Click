@@ -1,1 +1,12 @@
 <h1>בוחרים כיסא, ויוצאים להצגה</h1>
+<a routerLink="/orders/find">מצא את ההזמנה שלי</a>
+
+<h2>ההצגות הקרובות</h2>
+
+<p *ngIf="loading()">טוען הצגות...</p>
+<p *ngIf="error()" class="error">{{ error() }}</p>
+<p *ngIf="!loading() && !error() && events().length === 0">אין הצגות קרובות.</p>
+
+<div class="grid">
+  <app-event-card *ngFor="let e of events()" [event]="e" />
+</div>
