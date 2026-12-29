@@ -9,6 +9,9 @@ namespace IBLL
     // לוגיקה עסקית להזמנות, בשימוש הקונטרולר
     public interface IOrder
     {
+        // מחזירה את כל ההזמנות
+        public Task<List<DTO.Order>> GetAllOrdersAsync();
+
         // חיפוש הזמנה לפי מספר הזמנה ומייל הלקוח
         public Task<DTO.Order> GetOrderByOrderNumberAndEmailAsync(string orderNumber, string email);
 

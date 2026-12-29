@@ -21,7 +21,7 @@ namespace DTO
 
         public bool NeedsAccessibility { get; set; }
 
-        // רשימת המושבים המלאה אחרי העריכה (לא רק התוספות)
+        // רשימת המושבים המלאה אחרי העריכה. אפשר רק להסיר מושבים, לא להוסיף
         [Required, MinLength(1, ErrorMessage = "יש לבחור לפחות מושב אחד")]
         public List<int> SeatIds { get; set; } = new();
     }

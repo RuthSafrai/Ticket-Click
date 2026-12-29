@@ -18,6 +18,16 @@ namespace DAL
             this.db = db;
         }
 
+        // מחזירה את כל ההזמנות, כולל המושבים שלהן.
+        // Include ולא Lazy Loading: ה-converter ניגש ל-OrderSeats של כל הזמנה,
+        // וב-Lazy Loading זו הייתה שאילתה נפרדת לכל הזמנה (בעיית N+1)
+        public async Task<List<models.Order>> selectAllOrdersAsync()
+        {
+            return await db.Orders
+                .Include(o => o.OrderSeats)
+                .ToListAsync();
+        }
+
         // מחזירה הזמנה לפי מספר הזמנה ומייל, כולל המושבים שלה,
         // או null אם היא לא קיימת
         public async Task<models.Order?> selectOrderByOrderNumberAndEmailAsync(string orderNumber, string email)
@@ -56,18 +66,8 @@ namespace DAL
             await db.SaveChangesAsync();
             return order;
         }
-        // כמו selectTakenSeatIdsAsync, אבל מתעלמת מהמושבים של ההזמנה שעורכים,
-        // כדי שהמושבים שכבר שייכים לה לא ייחשבו "תפוסים"
-        public async Task<List<int>> selectSeatIdsTakenByOtherOrdersAsync(int eventId, List<int> seatIds, int orderId)
-        {
-            return await db.OrderSeats
-                .Where(os => os.EventId == eventId && os.OrderId != orderId && seatIds.Contains(os.SeatId))
-                .Select(os => os.SeatId)
-                .ToListAsync();
-        }
-
         // ההזמנה נטענה מאותו db (DbContext), ולכן EF כבר עוקב אחריה (tracking).
-        // שינויים בשדות ומושבים חדשים שנוספו ל-OrderSeats מזוהים אוטומטית.
+        // שינויים בשדות מזוהים אוטומטית.
         // מושבים שהוסרו צריך למחוק במפורש.
         // הכול נשמר ב-SaveChanges אחד, כלומר בטרנזקציה אחת (הכול או כלום)
         public async Task updateOrderAsync(models.Order order, List<models.OrderSeat> seatsToRemove)

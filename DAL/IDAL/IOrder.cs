@@ -9,6 +9,9 @@ namespace DAL.IDAL
     // גישה למסד עבור הזמנות ומושבים, בשימוש ה-BLL
     public interface IOrder
     {
+        // מחזירה את כל ההזמנות (כולל המושבים)
+        public Task<List<models.Order>> selectAllOrdersAsync();
+
         // מחזירה הזמנה לפי מספר הזמנה ומייל (כולל המושבים), או null
         public Task<models.Order> selectOrderByOrderNumberAndEmailAsync(string orderNumber, string email);
 
@@ -23,9 +26,6 @@ namespace DAL.IDAL
 
         // שומרת הזמנה חדשה יחד עם המושבים שלה
         public Task<models.Order> addOrderAsync(models.Order order);
-
-        // מחזירה אילו מהמושבים כבר נמכרו להצגה בהזמנות אחרות (לא כולל ההזמנה הנתונה)
-        public Task<List<int>> selectSeatIdsTakenByOtherOrdersAsync(int eventId, List<int> seatIds, int orderId);
 
         // שומרת את השינויים בהזמנה קיימת, ומוחקת את המושבים שהוסרו ממנה
         public Task updateOrderAsync(models.Order order, List<models.OrderSeat> seatsToRemove);

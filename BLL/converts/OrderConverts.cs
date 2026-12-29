@@ -28,5 +28,16 @@ namespace BLL.converts
             o.SeatIds = order.OrderSeats.Select(os => os.SeatId).ToList();
             return o;
         }
+
+        // המרת רשימת הזמנות לרשימת DTO
+        public static List<DTO.Order> ConvertToDTOList(List<DAL.models.Order> orders)
+        {
+            List<DTO.Order> dtoOrders = new List<DTO.Order>();
+            foreach (var order in orders)
+            {
+                dtoOrders.Add(ConvertToDTO(order));
+            }
+            return dtoOrders;
+        }
     }
 }

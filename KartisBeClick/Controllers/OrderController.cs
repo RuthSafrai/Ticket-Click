@@ -16,6 +16,13 @@ namespace KartisBeClick.Controllers
             this.OrderBLL = OrderBLL;
         }
 
+        // GET api/Order - מחזיר את כל ההזמנות
+        [HttpGet]
+        public async Task<List<DTO.Order>> GetAllOrders()
+        {
+            return await OrderBLL.GetAllOrdersAsync();
+        }
+
         // GET api/Order/GetOrderByOrderNumberAndEmail - חיפוש הזמנה
         // מחזיר 200 עם ההזמנה, או 404 אם היא לא קיימת
         [HttpGet("GetOrderByOrderNumberAndEmail")]
@@ -46,7 +53,7 @@ namespace KartisBeClick.Controllers
             catch (BusinessException ex) { return BadRequest(new { message = ex.Message }); }
         }
         // PUT api/Order/{orderNumber} - עריכת הזמנה קיימת
-        // 200 עודכנה, 400 הופר חוק עסקי, 404 ההזמנה לא נמצאה, 409 מושבים תפוסים
+        // 200 עודכנה, 400 הופר חוק עסקי, 404 ההזמנה לא נמצאה
         [HttpPut("{orderNumber}")]
         public async Task<IActionResult> UpdateOrder(string orderNumber, [FromBody] DTO.UpdateOrder dto)
         {
@@ -55,11 +62,10 @@ namespace KartisBeClick.Controllers
                 return Ok(await OrderBLL.UpdateOrderAsync(orderNumber, dto));
             }
             catch (NotFoundException ex) { return NotFound(new { message = ex.Message }); }
-            catch (ConflictException ex) { return Conflict(new { message = ex.Message, seatIds = ex.SeatIds }); }
             catch (BusinessException ex) { return BadRequest(new { message = ex.Message }); }
         }
         // DELETE api/Order/{orderNumber}?email=... - ביטול הזמנה
-        // 204 נמחקה, 400 ההצגה כבר התחילה, 404 ההזמנה לא נמצאה
+        // 204 נמחקה, 400 נשארו פחות מ-24 שעות להצגה, 404 ההזמנה לא נמצאה
         [HttpDelete("{orderNumber}")]
         public async Task<IActionResult> DeleteOrder(string orderNumber, [FromQuery] string email)
         {

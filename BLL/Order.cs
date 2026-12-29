@@ -20,6 +20,13 @@ namespace BLL
             this.eventDal = eventDal;
         }
 
+        // מחזירה את כל ההזמנות
+        public async Task<List<DTO.Order>> GetAllOrdersAsync()
+        {
+            var orders = await i.selectAllOrdersAsync();
+            return converts.OrderConverts.ConvertToDTOList(orders);
+        }
+
         // חיפוש הזמנה לפי מספר הזמנה ומייל הלקוח
         // זורקת NotFoundException: אין הזמנה מתאימה
         public async Task<DTO.Order> GetOrderByOrderNumberAndEmailAsync(string orderNumber, string email)
@@ -114,10 +121,9 @@ namespace BLL
             } while (await i.isOrderNumberExistsAsync(number)); // try again if it's already used
             return number;
         }
-        // עריכת הזמנה קיימת: פרטי לקוח ומושבים
+        // עריכת הזמנה קיימת: פרטי לקוח והסרת מושבים (אי אפשר להוסיף מושבים)
         // זורקת NotFoundException: ההזמנה או ההצגה לא נמצאו (404)
         // זורקת BusinessException: הופר חוק עסקי (400)
-        // זורקת ConflictException: חלק מהמושבים החדשים כבר תפוסים (409)
         public async Task<DTO.Order> UpdateOrderAsync(string orderNumber, DTO.UpdateOrder dto)
         {
             // 1. בדיקת הבקשה עצמה (בלי גישה למסד)
@@ -133,7 +139,7 @@ namespace BLL
             if (order == null)
                 throw new NotFoundException("ההזמנה לא נמצאה");
 
-            // 3. אפשר לערוך רק לפני שההצגה מתחילה
+            // 3. אפשר לערוך פרטים רק לפני שההצגה מתחילה
             var ev = await eventDal.selectEventByIdAsync(order.EventId);
             if (ev == null)
                 throw new NotFoundException("ההצגה לא נמצאה");
@@ -142,63 +148,45 @@ namespace BLL
             if (ev.StartDateTime <= DateTime.Now)
                 throw new BusinessException("לא ניתן לערוך הזמנה אחרי שההצגה התחילה");
 
-            // 4. כל המושבים קיימים, ומושבי נגישות רק עם בקשת נגישות
+            // 4. אסור להוסיף מושב שלא היה בהזמנה (בודק גם מזהים שלא קיימים בכלל)
+            var currentSeatIds = order.OrderSeats.Select(os => os.SeatId).ToList();
+            if (dto.SeatIds.Any(id => !currentSeatIds.Contains(id)))
+                throw new BusinessException("לא ניתן להוסיף מושבים להזמנה קיימת");
+
+            // 5. מושבים שהיו בהזמנה ולא מופיעים ברשימה החדשה: להסרה.
+            // הסרת מושבים מותרת רק עד 24 שעות לפני ההצגה.
+            // הבדיקה רק כשבאמת מסירים מושבים, כדי שעריכת פרטים בלבד
+            // תעבוד גם בפחות מ-24 שעות
+            var seatsToRemove = order.OrderSeats
+                .Where(os => !dto.SeatIds.Contains(os.SeatId))
+                .ToList();
+            if (seatsToRemove.Count > 0 && ev.StartDateTime <= DateTime.Now.AddHours(24))
+                throw new BusinessException("ניתן להסיר מושבים רק עד 24 שעות לפני תחילת ההצגה");
+
+            // 6. אסור לבטל בקשת נגישות כשנשאר בהזמנה מושב נגישות
             var seats = await i.selectSeatsByIdsAsync(dto.SeatIds);
-            if (seats.Count != dto.SeatIds.Count)
-                throw new BusinessException("חלק מהמושבים לא קיימים");
             if (!dto.NeedsAccessibility && seats.Any(s => s.IsAccessible))
-                throw new BusinessException("מושבי נגישות שמורים להזמנות עם בקשת נגישות");
+                throw new BusinessException("לא ניתן לבטל בקשת נגישות כשיש בהזמנה מושב נגישות");
 
-            // 5. אף מושב לא תפוס על ידי הזמנה אחרת (המושבים של ההזמנה הזו מותרים)
-            var taken = await i.selectSeatIdsTakenByOtherOrdersAsync(ev.Id, dto.SeatIds, order.Id);
-            if (taken.Count > 0)
-                throw new ConflictException("חלק מהמושבים כבר תפוסים", taken);
-
-            // 6. עדכון פרטי הלקוח
+            // 7. עדכון פרטי הלקוח
             order.FullName = dto.FullName.Trim();
             order.Phone = dto.Phone.Trim();
             order.NeedsAccessibility = dto.NeedsAccessibility;
 
-            // 7. השוואה בין המושבים הקיימים לחדשים
-            var currentSeatIds = order.OrderSeats.Select(os => os.SeatId).ToList();
-
-            // מושבים שהיו בהזמנה ולא מופיעים ברשימה החדשה: למחיקה
-            var seatsToRemove = order.OrderSeats
-                .Where(os => !dto.SeatIds.Contains(os.SeatId))
-                .ToList();
-
-            // מושבים חדשים שלא היו בהזמנה: להוספה, עם מחיר שמחושב בשרת
-            foreach (var seat in seats.Where(s => !currentSeatIds.Contains(s.Id)))
-            {
-                order.OrderSeats.Add(new DAL.models.OrderSeat
-                {
-                    EventId = ev.Id,
-                    SeatId = seat.Id,
-                    Price = Math.Round(ev.BasePrice * seat.Zone.PriceMultiplier, 2)
-                });
-            }
-
-            // 8. חישוב מחדש של המחיר הכולל, רק לפי המושבים שנשארים
+            // 8. חישוב מחדש של המחיר הכולל, לפי המחיר ששמור ב-OrderSeats
+            // של המושבים שנשארים (לא לפי מחיר ההצגה הנוכחי)
             order.TotalPrice = order.OrderSeats
                 .Where(os => !seatsToRemove.Contains(os))
                 .Sum(os => os.Price);
 
             // 9. שמירה (הכול או כלום)
-            try
-            {
-                await i.updateOrderAsync(order, seatsToRemove);
-            }
-            catch (DbUpdateException)
-            {
-                // האינדקס UQ_OrderSeats_EventSeat חסם מושב שנקנה באותו רגע על ידי מישהו אחר
-                throw new ConflictException("אחד המושבים נתפס הרגע על ידי קונה אחר");
-            }
+            await i.updateOrderAsync(order, seatsToRemove);
 
             return converts.OrderConverts.ConvertToDTO(order);
         }
         // מחיקת הזמנה (ביטול)
         // זורקת NotFoundException: ההזמנה לא נמצאה (404)
-        // זורקת BusinessException: ההצגה כבר התחילה (400)
+        // זורקת BusinessException: נשארו פחות מ-24 שעות לתחילת ההצגה (400)
         public async Task DeleteOrderAsync(string orderNumber, string email)
         {
             // 1. ההזמנה קיימת ושייכת למייל הזה (ביצירה המייל נשמר באותיות קטנות)
@@ -206,13 +194,13 @@ namespace BLL
             if (order == null)
                 throw new NotFoundException("ההזמנה לא נמצאה");
        
-            // 2. אפשר לבטל רק לפני שההצגה מתחילה
+            // 2. אפשר לבטל רק עד 24 שעות לפני תחילת ההצגה
             // Lazy Loading: order.Event לא נטען ב-Include ב-DAL.
             // ברגע הגישה הראשונה אליו, EF שולח שאילתה נפרדת לטבלת Events.
             // כאן זה מתאים: הזמנה אחת, ולכן שאילתה נוספת אחת בלבד
             var ev = order.Event;
-            if (ev.StartDateTime <= DateTime.Now)
-                throw new BusinessException("לא ניתן לבטל הזמנה אחרי שההצגה התחילה");
+            if (ev.StartDateTime <= DateTime.Now.AddHours(24))
+                throw new BusinessException("ניתן לבטל הזמנה רק עד 24 שעות לפני תחילת ההצגה");
 
             // 3. מחיקה (ההזמנה והמושבים שלה)
             await i.deleteOrderAsync(order);

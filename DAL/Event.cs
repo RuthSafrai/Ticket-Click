@@ -18,16 +18,38 @@ namespace DAL
             this.db = db;
         }
 
-        // מחזירה את כל ההצגות מהמסד
-        public async Task<List<models.Event>> selectAllEventsAsync()
+        // מחזירה את כל ההצגות מהמסד, כולל מושבים פנויים ומחיר מינימלי
+        public async Task<List<projections.EventWithAvailability>> selectAllEventsAsync()
         {
-            return await db.Events.ToListAsync();
+            return await selectWithAvailability(db.Events).ToListAsync();
         }
 
-        // מחזירה את 10 ההצגות הפעילות הקרובות מהתאריך, ממוינות לפי שעת התחלה
-        public async Task<List<models.Event>> selectTop10EventsAsync(DateTime date)
+        // מחזירה את 10 ההצגות הפעילות הקרובות מהתאריך, ממוינות לפי שעת התחלה,
+        // כולל מושבים פנויים ומחיר מינימלי
+        public async Task<List<projections.EventWithAvailability>> selectTop10EventsAsync(DateTime date)
         {
-            return await db.Events.OrderBy(e => e.StartDateTime).Where(o=>o.IsActive==true && o.StartDateTime >= date).Take(10).ToListAsync();
+            var top10 = db.Events.OrderBy(e => e.StartDateTime).Where(o=>o.IsActive==true && o.StartDateTime >= date).Take(10);
+            return await selectWithAvailability(top10).ToListAsync();
+        }
+
+        // Projection: Select שמחשב לכל הצגה את המושבים הפנויים והמחיר המינימלי.
+        // מחזירה IQueryable, כלומר עדיין לא נשלחה שאילתה.
+        // EF מתרגם את כל ה-Select לשאילתת SQL אחת עם תתי-שאילתות,
+        // ולכן אין שאילתה נפרדת לכל הצגה (אין בעיית N+1)
+        private IQueryable<projections.EventWithAvailability> selectWithAvailability(IQueryable<models.Event> events)
+        {
+            return events.Select(e => new projections.EventWithAvailability
+            {
+                Event = e,
+                // מושב פנוי = אין לו OrderSeat להצגה הזו
+                AvailableSeats = db.Seats.Count(s => !s.IsAccessible
+                    && !s.OrderSeats.Any(os => os.EventId == e.Id)),
+                AvailableAccessibleSeats = db.Seats.Count(s => s.IsAccessible
+                    && !s.OrderSeats.Any(os => os.EventId == e.Id)),
+                // אותה נוסחה כמו מחיר מושב (BasePrice × מקדם, מעוגל ל-2 ספרות).
+                // (decimal?) ו-?? 0: אם אין אזורים, MIN מחזיר NULL ולא נזרקת שגיאה
+                MinPrice = Math.Round(e.BasePrice * (db.Zones.Min(z => (decimal?)z.PriceMultiplier) ?? 0), 2)
+            });
         }
 
         // מחזירה את ההצגה לפי מזהה, או null אם היא לא קיימת

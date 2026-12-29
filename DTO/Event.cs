@@ -18,5 +18,14 @@
 
         // אפשר להזמין רק להצגות פעילות
         public bool IsActive { get; set; }
+
+        // מושבים פנויים להצגה, בלי מושבי נגישות
+        public int AvailableSeats { get; set; }
+
+        // מושבי נגישות פנויים להצגה
+        public int AvailableAccessibleSeats { get; set; }
+
+        // המחיר הזול ביותר: BasePrice × מקדם האזור הנמוך ביותר
+        public decimal MinPrice { get; set; }
     }
 }

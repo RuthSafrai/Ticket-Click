@@ -19,6 +19,15 @@ builder.Services.AddDbContext<DAL.models.KartisBeClickContext>(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// CORS: מאפשר לצד הלקוח (Angular) שרץ על פורט 4200 לפנות לשרת
+// מדיניות ברירת מחדל, ולכן app.UseCors() בלי שם מפעיל אותה
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
 
 var app = builder.Build();
 
@@ -30,6 +39,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors();
 
 app.UseAuthorization();
 

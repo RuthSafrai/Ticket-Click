@@ -25,8 +25,20 @@ namespace BLL.converts
             return dtoEvent;
         }
 
+        // המרת הצגה עם הנתונים המחושבים (תוצאת ה-Projection ב-DAL) ל-DTO
+        public static DTO.Event convertToDto(DAL.projections.EventWithAvailability e)
+        {
+            DTO.Event dtoEvent = convertToDto(e.Event);
+
+            dtoEvent.AvailableSeats = e.AvailableSeats;
+            dtoEvent.AvailableAccessibleSeats = e.AvailableAccessibleSeats;
+            dtoEvent.MinPrice = e.MinPrice;
+
+            return dtoEvent;
+        }
+
         // המרת רשימת הצגות לרשימת DTO
-        public static List<DTO.Event> convertToDtoList(List<DAL.models.Event> events)
+        public static List<DTO.Event> convertToDtoList(List<DAL.projections.EventWithAvailability> events)
         {
             List<DTO.Event> dtoEvents = new List<DTO.Event>();
             foreach (var e in events)
