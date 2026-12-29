@@ -1,0 +1,16 @@
+<h1>הצגות</h1>
+<div class="filters">
+  <input type="text" placeholder="חיפוש לפי שם" [(ngModel)]="searchText">
+  <label>מתאריך <input type="date" [(ngModel)]="fromDate"></label>
+  <label>עד תאריך <input type="date" [(ngModel)]="toDate"></label>
+  <label><input type="checkbox" [(ngModel)]="onlyAvailable"> רק הצגות שיש בהן מקום</label>
+  <label>מחיר מינימלי <input type="number" [(ngModel)]="minPrice" min="0"></label>
+  <button type="button" (click)="clearFilters()">ניקוי</button>
+</div>
+
+<p *ngIf="loading()">טוען הצגות...</p>
+<p *ngIf="error()" class="error">{{ error() }}</p>
+<p *ngIf="!loading() && !error() && filteredEvents.length === 0">לא נמצאו הצגות.</p>
+<div class="grid">
+  <app-event-card *ngFor="let e of filteredEvents" [event]="e" />
+</div>

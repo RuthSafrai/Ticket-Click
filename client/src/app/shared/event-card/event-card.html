@@ -1,0 +1,11 @@
+<div class="card">
+  <h2>{{ event.title }}</h2>
+  <p>{{ event.startDateTime | date: 'dd/MM/yyyy' }} בשעה {{ event.startDateTime | date: 'HH:mm' }}</p>
+  <p>החל מ-{{ event.minPrice | number: '1.0-2' }} ₪</p>
+
+  <p *ngIf="event.availableSeats > 0">נותרו {{ event.availableSeats }} מקומות</p>
+  <p *ngIf="event.availableSeats === 0" class="sold-out">אזל</p>
+  <p *ngIf="event.availableSeats === 0 && event.availableAccessibleSeats > 0">נותרו מושבי נגישות</p>
+
+  <a [routerLink]="['/events', event.id]">לפרטים ובחירת מושבים</a>
+</div>
