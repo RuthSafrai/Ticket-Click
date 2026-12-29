@@ -21,7 +21,8 @@ export class EventsList implements OnInit {
   ngOnInit() {
     this.eventService.getAll().subscribe({
       next: data => {
-        this.events.set(data.filter(e => e.isActive));
+        const now = new Date();
+        this.events.set(data.filter(e => e.isActive && new Date(e.startDateTime) > now));
         this.loading.set(false);
       },
       error: () => {
