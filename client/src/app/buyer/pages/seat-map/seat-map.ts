@@ -97,4 +97,7 @@ export class SeatMap implements OnInit {
   goToOrder() {
     this.router.navigate(['/events', this.draft.eventId, 'order']);
   }
+  clearSeats() {
+  this.draft.seats = [];
+}
 }

@@ -40,12 +40,13 @@
         </div>
     </div>
     <div class="summary" *ngIf="!closedMessage">
-  <h2>המושבים שלי</h2>
-  <p *ngIf="draft.seats.length === 0">עוד לא נבחרו מושבים.</p>
-  <p *ngFor="let s of draft.seats">
-    שורה {{ s.rowNumber }}, מושב {{ s.seatNumber }}: {{ s.price | number: '1.0-2' }} ₪
-  </p>
-  <p><b>סה"כ: {{ draft.total | number: '1.0-2' }} ₪</b></p>
-  <button type="button" [disabled]="draft.seats.length === 0" (click)="goToOrder()">להזמנה</button>
-</div>
+        <h2>המושבים שלי</h2>
+        <p *ngIf="draft.seats.length === 0">עוד לא נבחרו מושבים.</p>
+        <p *ngFor="let s of draft.seats">
+            שורה {{ s.rowNumber }}, מושב {{ s.seatNumber }}: {{ s.price | number: '1.0-2' }} ₪
+        </p>
+        <p><b>סה"כ: {{ draft.total | number: '1.0-2' }} ₪</b></p>
+        <button type="button" [disabled]="draft.seats.length === 0" (click)="goToOrder()">להזמנה</button>
+        <button type="button" (click)="clearSeats()">ניקוי בחירה</button>
+    </div>
 </div>
