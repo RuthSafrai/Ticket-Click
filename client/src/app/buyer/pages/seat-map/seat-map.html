@@ -1,0 +1,51 @@
+<a routerLink="/events">חזרה להצגות</a>
+
+<p *ngIf="loading()">טוען את מפת האולם...</p>
+<p *ngIf="error()" class="error">{{ error() }}</p>
+<p *ngIf="!loading() && !error() && rows().length === 0">אין מושבים להצגה הזו.</p>
+
+<div *ngIf="event() as e">
+    <h1>{{ e.title }}</h1>
+    <p>{{ e.startDateTime | date: 'dd/MM/yyyy' }} בשעה {{ e.startDateTime | date: 'HH:mm' }}</p>
+    <p>{{ e.description }}</p>
+</div>
+
+<div *ngIf="rows().length > 0">
+    <p *ngIf="closedMessage" class="error">{{ closedMessage }}</p>
+
+    <label *ngIf="!closedMessage">
+        <input type="checkbox" [ngModel]="draft.needsAccessibility" (ngModelChange)="setAccessibility($event)">
+        נדרשת נגישות
+    </label>
+    <div class="legend">
+        <span *ngFor="let z of zones()">
+            <i class="box" [style.background]="z.zoneColor"></i>
+            {{ z.zoneName }}: {{ z.price | number: '1.0-2' }} ₪
+        </span>
+        <span><i class="box taken"></i> תפוס</span>
+        <span>♿ מושב נגישות</span>
+    </div>
+
+    <div class="hall">
+        <div class="stage">במה</div>
+
+        <div class="row" *ngFor="let row of rows()">
+            <span class="row-number">{{ row[0].rowNumber }}</span>
+            <button type="button" class="seat" *ngFor="let s of row" [class.taken]="s.isTaken"
+                [class.selected]="isSelected(s)" [style.background]="s.isTaken ? null : s.zoneColor"
+                [disabled]="!canSelect(s)" [title]="'שורה ' + s.rowNumber + ', מושב ' + s.seatNumber"
+                (click)="toggleSeat(s)">
+                {{ s.isAccessible ? '♿' : s.seatNumber }}
+            </button>
+        </div>
+    </div>
+    <div class="summary" *ngIf="!closedMessage">
+  <h2>המושבים שלי</h2>
+  <p *ngIf="draft.seats.length === 0">עוד לא נבחרו מושבים.</p>
+  <p *ngFor="let s of draft.seats">
+    שורה {{ s.rowNumber }}, מושב {{ s.seatNumber }}: {{ s.price | number: '1.0-2' }} ₪
+  </p>
+  <p><b>סה"כ: {{ draft.total | number: '1.0-2' }} ₪</b></p>
+  <button type="button" [disabled]="draft.seats.length === 0" (click)="goToOrder()">להזמנה</button>
+</div>
+</div>

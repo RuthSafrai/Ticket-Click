@@ -10,3 +10,13 @@ export interface EventDto {
   availableAccessibleSeats: number;
   minPrice: number;
 }
+export interface EventSeatDto {
+  seatId: number;
+  rowNumber: number;
+  seatNumber: number;
+  isAccessible: boolean;
+  zoneName: string;
+  zoneColor: string;
+  price: number;
+  isTaken: boolean;
+}
