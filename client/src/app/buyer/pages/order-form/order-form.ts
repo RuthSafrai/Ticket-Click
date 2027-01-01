@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { OrderDraftService } from '../../../core/services/order-draft-service';
+import { OrderService } from '../../../core/services/order-service';
 
 @Component({
   selector: 'app-order-form',
@@ -12,6 +13,8 @@ import { OrderDraftService } from '../../../core/services/order-draft-service';
 })
 export class OrderForm implements OnInit {
   eventId = 0;
+  sending = signal(false);
+  serverError = signal('');
 
   form = new FormGroup({
     fullName: new FormControl('', {
@@ -37,7 +40,8 @@ export class OrderForm implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     public draft: OrderDraftService,
-  ) {}
+    private orderService: OrderService,
+  ) { }
 
   ngOnInit() {
     this.eventId = Number(this.route.snapshot.paramMap.get('id'));
@@ -63,12 +67,34 @@ export class OrderForm implements OnInit {
     const control = this.form.get(field);
     return !!control && control.touched && control.hasError(error);
   }
-
   submit() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    console.log('הטופס תקין:', this.form.getRawValue());   // זמני, עד 5ב
+
+    this.sending.set(true);
+    this.serverError.set('');
+
+    this.orderService.create({
+      eventId: this.eventId,
+      ...this.form.getRawValue(),
+      seatIds: this.draft.seats.map(s => s.seatId),
+    }).subscribe({
+      next: order => {
+        this.draft.start(0);   // מרוקנים את הסל
+        this.router.navigate(['/orders', order.orderNumber, 'confirmation']);
+      },
+      error: err => {
+        this.sending.set(false);
+
+        if (err.status === 409) {
+          this.draft.message = 'אחד המושבים שבחרת נתפס בינתיים. אפשר לבחור מושב אחר.';
+          this.router.navigate(['/events', this.eventId]);
+          return;
+        }
+        this.serverError.set(err.error?.message ?? 'ההזמנה לא נשלחה. נסי שוב מאוחר יותר.');
+      },
+    });
   }
 }

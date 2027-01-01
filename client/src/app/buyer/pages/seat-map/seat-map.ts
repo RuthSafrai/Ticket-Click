@@ -19,7 +19,7 @@ export class SeatMap implements OnInit {
   zones = signal<EventSeatDto[]>([]);
   loading = signal(true);
   error = signal('');
-
+  message = '';
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -28,6 +28,8 @@ export class SeatMap implements OnInit {
   ) { }
 
   ngOnInit() {
+    this.message = this.draft.message;
+    this.draft.message = '';
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (this.draft.eventId !== id) {
       this.draft.start(id);
@@ -63,7 +65,7 @@ export class SeatMap implements OnInit {
   buildZones(seats: EventSeatDto[]): EventSeatDto[] {
     return seats.filter((s, i) => seats.findIndex(x => x.zoneName === s.zoneName) === i);
   }
-    // הסבר למה אי אפשר להזמין. טקסט ריק = אפשר
+  // הסבר למה אי אפשר להזמין. טקסט ריק = אפשר
   get closedMessage(): string {
     const e = this.event();
     if (!e) return '';
@@ -98,6 +100,6 @@ export class SeatMap implements OnInit {
     this.router.navigate(['/events', this.draft.eventId, 'order']);
   }
   clearSeats() {
-  this.draft.seats = [];
-}
+    this.draft.seats = [];
+  }
 }

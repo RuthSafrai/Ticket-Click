@@ -17,6 +17,7 @@
         <input type="checkbox" [ngModel]="draft.needsAccessibility" (ngModelChange)="setAccessibility($event)">
         נדרשת נגישות
     </label>
+    <p *ngIf="message" class="error">{{ message }}</p>
     <div class="legend">
         <span *ngFor="let z of zones()">
             <i class="box" [style.background]="z.zoneColor"></i>

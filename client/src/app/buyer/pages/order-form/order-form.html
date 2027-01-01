@@ -2,42 +2,46 @@
 <h1>פרטי ההזמנה</h1>
 
 <div class="layout">
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    <label for="fullName">שם מלא</label>
-    <input id="fullName" type="text" formControlName="fullName">
-    <p class="error" *ngIf="showError('fullName', 'required')">יש להזין שם מלא.</p>
-    <p class="error" *ngIf="showError('fullName', 'minlength')">השם חייב להכיל לפחות 2 תווים.</p>
-    <p class="error" *ngIf="showError('fullName', 'maxlength')">השם יכול להכיל עד 50 תווים.</p>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+        <label for="fullName">שם מלא</label>
+        <input id="fullName" type="text" formControlName="fullName">
+        <p class="error" *ngIf="showError('fullName', 'required')">יש להזין שם מלא.</p>
+        <p class="error" *ngIf="showError('fullName', 'minlength')">השם חייב להכיל לפחות 2 תווים.</p>
+        <p class="error" *ngIf="showError('fullName', 'maxlength')">השם יכול להכיל עד 50 תווים.</p>
 
-    <label for="email">אימייל</label>
-    <input id="email" type="email" dir="ltr" formControlName="email">
-    <p class="error" *ngIf="showError('email', 'required')">יש להזין אימייל.</p>
-    <p class="error" *ngIf="showError('email', 'email')">כתובת האימייל לא תקינה.</p>
-    <p class="error" *ngIf="showError('email', 'maxlength')">האימייל ארוך מדי.</p>
+        <label for="email">אימייל</label>
+        <input id="email" type="email" dir="ltr" formControlName="email">
+        <p class="error" *ngIf="showError('email', 'required')">יש להזין אימייל.</p>
+        <p class="error" *ngIf="showError('email', 'email')">כתובת האימייל לא תקינה.</p>
+        <p class="error" *ngIf="showError('email', 'maxlength')">האימייל ארוך מדי.</p>
 
-    <label for="phone">טלפון</label>
-    <input id="phone" type="tel" dir="ltr" formControlName="phone">
-    <p class="error" *ngIf="showError('phone', 'required')">יש להזין טלפון.</p>
-    <p class="error" *ngIf="showError('phone', 'pattern')">יש להזין 9 או 10 ספרות שמתחילות ב-0.</p>
+        <label for="phone">טלפון</label>
+        <input id="phone" type="tel" dir="ltr" formControlName="phone">
+        <p class="error" *ngIf="showError('phone', 'required')">יש להזין טלפון.</p>
+        <p class="error" *ngIf="showError('phone', 'pattern')">יש להזין 9 או 10 ספרות שמתחילות ב-0.</p>
 
-    <label class="check">
-      <input type="checkbox" formControlName="needsAccessibility"> נדרשת נגישות
-    </label>
-    <p class="error" *ngIf="showError('needsAccessibility', 'required')">נבחר מושב נגישות, ולכן יש לסמן בקשת נגישות.</p>
+        <label class="check">
+            <input type="checkbox" formControlName="needsAccessibility"> נדרשת נגישות
+        </label>
+        <p class="error" *ngIf="showError('needsAccessibility', 'required')">נבחר מושב נגישות, ולכן יש לסמן בקשת נגישות.
+        </p>
 
-    <label class="check">
-      <input type="checkbox" formControlName="termsAccepted"> קראתי ואני מאשרת את התקנון
-    </label>
-    <p class="error" *ngIf="showError('termsAccepted', 'required')">יש לאשר את התקנון.</p>
+        <label class="check">
+            <input type="checkbox" formControlName="termsAccepted"> קראתי ואני מאשרת את התקנון
+        </label>
+        <p class="error" *ngIf="showError('termsAccepted', 'required')">יש לאשר את התקנון.</p>
 
-    <button type="submit">שליחת ההזמנה</button>
-  </form>
+        <p class="error" *ngIf="serverError()">{{ serverError() }}</p>
+        <button type="submit" [disabled]="sending()">
+            {{ sending() ? 'שולח...' : 'שליחת ההזמנה' }}
+        </button>
+    </form>
 
-  <aside class="summary">
-    <h2>המושבים שלי</h2>
-    <p *ngFor="let s of draft.seats">
-      שורה {{ s.rowNumber }}, מושב {{ s.seatNumber }}: {{ s.price | number: '1.0-2' }} ₪
-    </p>
-    <p><b>סה"כ: {{ draft.total | number: '1.0-2' }} ₪</b></p>
-  </aside>
+    <aside class="summary">
+        <h2>המושבים שלי</h2>
+        <p *ngFor="let s of draft.seats">
+            שורה {{ s.rowNumber }}, מושב {{ s.seatNumber }}: {{ s.price | number: '1.0-2' }} ₪
+        </p>
+        <p><b>סה"כ: {{ draft.total | number: '1.0-2' }} ₪</b></p>
+    </aside>
 </div>

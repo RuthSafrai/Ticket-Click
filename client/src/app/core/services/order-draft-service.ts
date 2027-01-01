@@ -6,6 +6,7 @@ export class OrderDraftService {
   eventId = 0;
   seats: EventSeatDto[] = [];
   needsAccessibility = false;
+    message = '';   // הודעה שעוברת מהטופס למפה
 
   get total(): number {
     return this.seats.reduce((sum, s) => sum + s.price, 0);
