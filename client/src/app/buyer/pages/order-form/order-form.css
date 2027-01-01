@@ -1,0 +1,9 @@
+.layout { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2rem; }
+form { flex: 1 1 320px; display: grid; gap: 0.5rem; }
+label { font-weight: bold; margin-top: 0.5rem; }
+.check { font-weight: normal; }
+input:not([type='checkbox']) { padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; }
+input.ng-invalid.ng-touched { border-color: #dc2626; }
+.error { margin: 0; font-size: 0.9rem; }
+button { margin-top: 1rem; padding: 0.75rem; }
+.summary { flex: 0 1 280px; padding: 1.25rem; border: 1px solid #dfe6ef; border-radius: 12px; background: white; }
